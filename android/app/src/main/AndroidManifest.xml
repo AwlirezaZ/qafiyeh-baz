@@ -49,4 +49,8 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.front" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- lets the app open Cafe Bazaar's rating page (Android 11+ package visibility) -->
+    <queries>
+        <package android:name="com.farsitel.bazaar" />
+    </queries>
 </manifest>

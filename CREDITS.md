@@ -6,17 +6,6 @@ These instrumentals are used under Creative Commons Attribution licenses. They a
 
 | Track | Artist | License | Source |
 |---|---|---|---|
-| Let 'Em Have It (Hip Hop Instrumental) | Robbero | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://ccmixter.org/files/Robbero/43749 |
-| These MCs (Instrumental) | E_State | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://ccmixter.org/files/E_State/23054 |
-| Sax on the Beach (samples: stefsax, waldhorn33) | John Dope | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://ccmixter.org/files/JohnDope/53908 |
-| Mr. Wozzie | Robbero | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://ccmixter.org/files/Robbero/51883 |
-| Spheres (Hip Hop Instrumental) | Robbero | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://ccmixter.org/files/Robbero/43483 |
-| I dunno | grapes | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://ccmixter.org/files/grapes/16626 |
-| When the Sky Turns Blue | BOCrew | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://ccmixter.org/files/BOCrew/31685 |
-| Trap Monopoly (Instrumental) | Robbero | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://ccmixter.org/files/Robbero/51732 |
-| SunLight | Robbero | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://ccmixter.org/files/Robbero/44467 |
-| She Loves Her Chocolate Boi (Instrumental) | Robbero | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://ccmixter.org/files/Robbero/42171 |
-| Bilderbergin | Robbero | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://ccmixter.org/files/Robbero/53179 |
 | Epic Trap Beat | migfus20 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://opengameart.org/content/epic-trap-beat |
 
 ## Beats played from other sites (manifest `src`)

@@ -9,6 +9,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // our own small plugin: puts recorded videos into the gallery (see GallerySaverPlugin)
         registerPlugin(GallerySaverPlugin.class);
+        // keep-awake during games + "rate us on Bazaar" (see AppToolsPlugin)
+        registerPlugin(AppToolsPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

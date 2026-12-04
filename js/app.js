@@ -41,6 +41,7 @@
   var current = "home";
   function show(name, anchor) {
     current = name;
+    if (name !== "game") QB.native.keepAwake(false);
     if (name === "home") renderHome();
     if (name === "stats") renderStats();
     if (name === "setup") updateSummary();
@@ -857,6 +858,7 @@
     grid: null,
     onStart: function (g) {
       var c = g.cfg;
+      QB.native.keepAwake(true);
       $("#barTotal").textContent = g.totalBars ? "/ " + QB.pad2(g.totalBars) : "/ ∞";
       $("#schemeLegend").innerHTML = legendFor(c);
       $(".progress").classList.toggle("is-hidden", !g.totalBars);
@@ -880,11 +882,13 @@
     },
     onFinish: function (res) {
       lastResult = res;
+      QB.native.keepAwake(false);
       var src = res.cfg.source || {};
       var beatName = src.beats ? src.beats[0].name : src.kind === "buffer" ? src.name : "ضرب دستی";
       res.dailyDone = !!res.cfg.daily && !res.early && res.bars >= res.cfg.bars;
       res.streak = Stats.record(res, beatName, res.dailyDone ? res.cfg.daily : null);
       if (res.bars > 0) QB.stats.event("game-finish", "پایان بازی");
+      if (res.bars >= 4) maybeAskRating(Stats.load().games);
       if (res.dailyDone) QB.stats.event("daily-done", "چالش امروز");
       showReview(res);
       // one-time tip on phones, where sound delay is most common
@@ -998,6 +1002,14 @@
     $("#pausedLayer").hidden = !on;
     $("#pauseBtn").innerHTML = '<svg><use href="#i-' + (on ? "play" : "pause") + '"/></svg>';
     $("#pauseBtn").setAttribute("aria-label", on ? "ادامه" : "مکث");
+  }
+  /* Bazaar rating prompt (Android app only): after the 3rd finished game; «بعداً» asks again 5 games later,
+     «نه، ممنون» or rating never asks again */
+  function maybeAskRating(games) {
+    if (!QB.native.is || S.rated || S.rateNever) return;
+    var at = S.rateNextAt || 3;
+    if (games < at) return;
+    setTimeout(function () { if (current === "review" && !$("dialog[open]")) $("#rateDlg").showModal(); }, 1400);
   }
   function quitGame() {
     if (!game || !game.running) return;
@@ -1401,6 +1413,15 @@
 
     $("#startBtn").addEventListener("click", function () { startGame(); });
     $("#quitBtn").addEventListener("click", quitGame);
+    $("#rateDlg").addEventListener("close", function () {
+      var v = $("#rateDlg").returnValue;
+      if (v === "rate") {
+        S.rated = true; QB.stats.event("rate-open", "امتیاز بازار");
+        QB.native.rateOnBazaar().catch(function () { globalToast("بازار باز نشد — از صفحه‌ی برنامه توی بازار امتیاز بده", 4000); });
+      } else if (v === "never") { S.rateNever = true; QB.stats.event("rate-never", "امتیاز بازار"); }
+      else { S.rateNextAt = Stats.load().games + 5; QB.stats.event("rate-later", "امتیاز بازار"); }
+      save(); $("#rateDlg").returnValue = "";
+    });
     // tutorial controls (next / back / skip, swipe, keyboard)
     $("#tutNext").addEventListener("click", function () { if (tut >= tutSteps().length - 1) closeTutorial(); else tutGo(tut + 1); });
     $("#tutPrev").addEventListener("click", function () { tutGo(tut - 1); });

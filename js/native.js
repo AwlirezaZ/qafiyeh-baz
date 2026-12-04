@@ -14,7 +14,18 @@
     var no = function () { return Promise.reject(new Error("not in the app")); };
     N.ready = Promise.resolve(N);
     N.onBack = function () {}; N.exit = function () {};
-    N.shareText = no; N.shareFile = no; N.saveFile = no;
+    N.shareText = no; N.shareFile = no; N.saveFile = no; N.rateOnBazaar = no;
+    // website: keep the screen on with the browser's Screen Wake Lock (re-taken when the tab comes back)
+    var lock = null, want = false;
+    function take() {
+      if (!want || lock || !navigator.wakeLock || document.visibilityState !== "visible") return;
+      navigator.wakeLock.request("screen").then(function (l) { lock = l; l.addEventListener("release", function () { lock = null; }); }).catch(function () {});
+    }
+    document.addEventListener("visibilitychange", take);
+    N.keepAwake = function (on) {
+      want = !!on;
+      if (on) take(); else if (lock) { lock.release().catch(function () {}); lock = null; }
+    };
     return;
   }
   document.documentElement.classList.add("is-native");
@@ -22,6 +33,10 @@
 
   function call(plugin, method, opts) { return cap.nativePromise(plugin, method, opts || {}); }
   N.errText = function (e) { return (e && (e.message || e.errorMessage || e.code)) || String(e); };
+
+  /* keep the screen on during a game; open this app's page in Cafe Bazaar to rate it */
+  N.keepAwake = function (on) { call("AppTools", "keepAwake", { on: !!on }).catch(function () {}); };
+  N.rateOnBazaar = function () { return call("AppTools", "rateOnBazaar"); };
 
   /* Android hardware back button */
   N.onBack = function (fn) { cap.addListener("App", "backButton", fn); };
