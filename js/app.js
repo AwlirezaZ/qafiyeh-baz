@@ -10,7 +10,7 @@
   var DEFAULTS = {
     mode: "classic", level: "beginner", fill: "all", scheme: "aabb", speed: 1,
     list: "all", clean: false, beat: "bounce", beatFilter: "all", bars: 16, switchEvery: 16,
-    tapBpm: 90, click: false, theme: "street", lag: 0, rec: false, cam: true,
+    tapBpm: 90, click: false, theme: "street", lag: 0, analytics: true, rec: false, cam: true,
     beatMood: "all", beatTempo: "all", beatSort: "suggested", onlyFavs: false, favs: [], beatOpts: {}, autoHalf: true,
     pattern: "AAAA", hold: 4
   };
@@ -68,6 +68,21 @@
     if (current === "setup") window.scrollTo(0, 0);
   }
   function openSetup(n) { renderSetup(); goStep(n || 1); show("setup"); }
+  /* ---------- tutorial: a few swipeable steps; opens by itself the first time ---------- */
+  var tut = 0;
+  function tutSteps() { return $$("#tutTrack .tut-step"); }
+  function tutGo(n) {
+    var steps = tutSteps(); tut = Math.max(0, Math.min(steps.length - 1, n));
+    steps.forEach(function (el, i) { el.classList.toggle("is-on", i === tut); el.setAttribute("aria-hidden", i !== tut); });
+    $("#tutDots").innerHTML = steps.map(function (_, i) { return '<i class="' + (i === tut ? "on" : "") + '"></i>'; }).join("");
+    $("#tutPrev").style.visibility = tut ? "visible" : "hidden";
+    $("#tutNext").textContent = tut === steps.length - 1 ? "بزن بریم!" : "بعدی";
+  }
+  function openTutorial() { tutGo(0); $("#tutorialDlg").showModal(); }
+  function closeTutorial() {
+    QB.stats.event(tut >= tutSteps().length - 1 ? "tutorial-done" : "tutorial-skip", "آموزش");
+    S.tutorialSeen = true; save(); $("#tutorialDlg").close();
+  }
   function onScroll() {
     var home = $('[data-screen="home"]');
     home.classList.toggle("is-scrolled", current === "home" && window.scrollY > Math.min(320, window.innerHeight * 0.4));
@@ -637,6 +652,7 @@
     }
     $("#mineHead").hidden = true; $("#mineList").innerHTML = "";
     $(".upload-card").hidden = S.mode !== "classic";
+    $("#uploadTop").hidden = S.mode !== "classic";
     var note = $("#endlessNote");
     if (S.mode === "endless") {
       var n = v.list.filter(function (b) { return b.kind === "synth" && b.id !== S.beat; }).length;
@@ -868,6 +884,8 @@
       var beatName = src.beats ? src.beats[0].name : src.kind === "buffer" ? src.name : "ضرب دستی";
       res.dailyDone = !!res.cfg.daily && !res.early && res.bars >= res.cfg.bars;
       res.streak = Stats.record(res, beatName, res.dailyDone ? res.cfg.daily : null);
+      if (res.bars > 0) QB.stats.event("game-finish", "پایان بازی");
+      if (res.dailyDone) QB.stats.event("daily-done", "چالش امروز");
       showReview(res);
       // one-time tip on phones, where sound delay is most common
       if (!S.syncTip && res.bars > 0 && (QB.native.is || /Android|iPhone|iPad/i.test(navigator.userAgent))) {
@@ -922,6 +940,8 @@
         requestAnimationFrame(function () {
           game.start(cfg, reuseGen || null);
           recActive = withRec && QB.Recorder.start(game);
+          QB.stats.event("game-start-" + cfg.mode, "شروع بازی");
+          if (recActive) QB.stats.event("video-record", "ضبط ویدیو");
         });
       };
       if (!(S.rec && QB.Recorder.supported())) return begin(false);
@@ -1127,7 +1147,7 @@
         S.beatFilter = "all"; S.beatMood = "all"; S.beatTempo = "all"; S.onlyFavs = false; beatQuery = "";
         $("#beatSearch").value = ""; save(); renderBeats(); return;
       }
-      var t = e.target.closest("[data-genre],[data-library],[data-continue],[data-step],[data-pick],[data-pline],[data-preset],[data-hold],[data-fav],[data-onlyfavs],[data-mood],[data-tempo],[data-layers],[data-skip],[data-bsreset],[data-bfilter],[data-go],[data-mode],[data-open],[data-level],[data-fill],[data-scheme],[data-speed],[data-list],[data-bars],[data-every],[data-preview],[data-del],[data-beat],[data-bpm],.theme-dot");
+      var t = e.target.closest("[data-genre],[data-library],[data-continue],[data-tutorial],[data-step],[data-pick],[data-pline],[data-preset],[data-hold],[data-fav],[data-onlyfavs],[data-mood],[data-tempo],[data-layers],[data-skip],[data-bsreset],[data-bfilter],[data-go],[data-mode],[data-open],[data-level],[data-fill],[data-scheme],[data-speed],[data-list],[data-bars],[data-every],[data-preview],[data-del],[data-beat],[data-bpm],.theme-dot");
       if (!t) return;
       var d = t.dataset;
       if (d.genre) {
@@ -1145,6 +1165,7 @@
         return;
       }
       if (d.continue != null) { startGame(); return; }
+      if (d.tutorial != null) { if ($("#settingsDlg").open) $("#settingsDlg").close(); openTutorial(); return; }
       if (d.step) { goStep(+d.step); return; }
       if (d.pick && !e.target.closest("[data-preview]")) {
         if (S.mode === "tap") S.mode = "classic";
@@ -1207,6 +1228,8 @@
 
     $("#cleanToggle").addEventListener("change", function (e) { S.clean = e.target.checked; save(); $("#cleanToggle2").checked = S.clean; updateSummary(); });
     $("#cleanToggle2").addEventListener("change", function (e) { S.clean = e.target.checked; save(); $("#cleanToggle").checked = S.clean; });
+    $("#statsToggle").checked = S.analytics !== false;
+    $("#statsToggle").addEventListener("change", function (e) { S.analytics = e.target.checked; save(); });
     $("#clickToggle").addEventListener("change", function (e) { S.click = e.target.checked; save(); });
     // beat library: search, sort, random, per-beat tempo + auto half-time
     $("#beatSearch").addEventListener("input", function (e) { beatQuery = e.target.value.trim(); renderBeats(); });
@@ -1247,6 +1270,7 @@
     function isCancel(e) { var m = errMsg(e).toLowerCase(); return (e && e.name === "AbortError") || m.indexOf("cancel") >= 0; }
     function busy(btn, on) { btn.disabled = on; btn.classList.toggle("is-busy", on); }
     $("#recShare").addEventListener("click", function () {
+      QB.stats.event("video-share", "اشتراک ویدیو");
       if (!recFile) return;
       var btn = this;
       if (QB.native.is) {
@@ -1266,6 +1290,7 @@
     });
     // in the Android app a download link can't save files — write to Documents/Qafiyeh-Baz instead
     $("#recSave").addEventListener("click", function (e) {
+      QB.stats.event("video-save", "ذخیره‌ی ویدیو");
       if (!recFile) return;
       if (!QB.native.is) {
         // website: a fresh link per tap is more reliable than re-using one; in-app browsers block downloads
@@ -1376,6 +1401,22 @@
 
     $("#startBtn").addEventListener("click", function () { startGame(); });
     $("#quitBtn").addEventListener("click", quitGame);
+    // tutorial controls (next / back / skip, swipe, keyboard)
+    $("#tutNext").addEventListener("click", function () { if (tut >= tutSteps().length - 1) closeTutorial(); else tutGo(tut + 1); });
+    $("#tutPrev").addEventListener("click", function () { tutGo(tut - 1); });
+    $("#tutSkip").addEventListener("click", closeTutorial);
+    $("#tutorialDlg").addEventListener("cancel", function () { S.tutorialSeen = true; save(); });
+    $("#tutorialDlg").addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") { e.preventDefault(); $("#tutNext").click(); }     // RTL: left = forward
+      if (e.key === "ArrowRight") { e.preventDefault(); tutGo(tut - 1); }
+    });
+    var swipeX = null;
+    $("#tutTrack").addEventListener("pointerdown", function (e) { swipeX = e.clientX; });
+    $("#tutTrack").addEventListener("pointerup", function (e) {
+      if (swipeX == null) return; var dx = e.clientX - swipeX; swipeX = null;
+      if (dx > 50) $("#tutNext").click(); else if (dx < -50) tutGo(tut - 1);   // RTL: swipe right = next
+    });
+    $("#uploadTop").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#fileInput").click(); } });
     $("#pauseBtn").addEventListener("click", function () { setPaused(!paused); });
     $("#resumeBtn").addEventListener("click", function () { setPaused(false); });
     document.addEventListener("visibilitychange", function () { if (document.hidden && current === "game") setPaused(true); });
@@ -1403,6 +1444,7 @@
         var rec = { id: "mine-" + Date.now().toString(36), kind: "mine", name: ($("#upName").value || up.name).trim() || "بیت من",
                     genre: "بیت خودم", vibe: "", bpm: up.bpm, offset: up.offset, data: up.data };
         mine.push(rec); decoded[rec.id] = up.buf; ensureMeta(rec, up.buf);
+        QB.stats.event("beat-upload", "بیت خودت");
         S.beat = rec.id; save();
         DB.put({ id: rec.id, name: rec.name, bpm: rec.bpm, offset: rec.offset, data: rec.data, created: Date.now() })
           .catch(function () { globalToast("این مرورگر اجازه‌ی ذخیره نداد؛ بیت فقط تا بستن صفحه می‌مونه."); });
@@ -1433,9 +1475,11 @@
       renderBeats(); renderLengths(); updateSummary();
     });
     loadManifest();
+    QB.stats.visit();
     renderSetup();
     goStep(1);
     show("home");
+    if (!S.tutorialSeen) setTimeout(function () { if (current === "home" && !$("dialog[open]")) openTutorial(); }, 700);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

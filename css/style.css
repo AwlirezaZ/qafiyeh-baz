@@ -511,7 +511,29 @@ body[data-screen="home"] .page-photo, body[data-screen="game"] .page-photo { dis
 .beat-filter .chip span { display: inline-flex; align-items: center; gap: 6px; }
 .beat-filter .count { font-size: 12px; opacity: .6; font-weight: 500; }
 
-/* beat library toolbar: search · sort · dice */
+/* beat library toolbar: search · sort · dice · upload — sticks to the top while the list scrolls */
+#beatField .beat-tools {
+  position: sticky; top: 0; z-index: 15;
+  margin: 0 -20px 12px; padding: max(10px, env(safe-area-inset-top, 0px)) 20px 10px;
+  background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.upload-top {
+  order: 3; flex: none; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; cursor: pointer;
+  border: 1.5px solid var(--accent); border-radius: var(--radius); color: var(--accent); font-weight: 800; font-size: 14px; white-space: nowrap;
+  background: color-mix(in srgb, var(--accent) 12%, transparent); transition: background .15s, transform .1s;
+}
+.upload-top:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.upload-top:active { transform: scale(.96); }
+.upload-top svg { width: 18px; height: 18px; }
+[data-theme="street"] .upload-top { border-radius: 999px; }
+/* phones: search gets its own row; sort · dice · upload share the second */
+@media (max-width: 520px) {
+  #beatField .beat-tools { flex-wrap: wrap; row-gap: 8px; }
+  #beatField .beat-search { flex: 1 1 100%; }
+  #beatSort { flex: 1; }
+  .upload-top { flex: 1; justify-content: center; }
+}
+
 .beat-tools { display: flex; gap: 8px; margin-bottom: 12px; }
 .beat-search { order: 0; }
 #beatSort { order: 1; }
@@ -920,6 +942,51 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 .top-beats li span { color: var(--muted); font-size: 14px; }
 .top-beats li.empty::before { content: none; }
 .top-beats li.empty { color: var(--muted); }
+
+/* ---------- tutorial ---------- */
+.btn-sm { min-height: 34px; padding: 4px 14px; font-size: 13.5px; }
+.section-title .btn-sm { flex: none; order: 3; font-family: var(--font-body); font-weight: 700; }
+.tutorial .sheet-inner { display: flex; flex-direction: column; }
+.tut-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 0; }
+.tut-dots { display: flex; gap: 6px; }
+.tut-dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--line); transition: width .2s, background .2s; }
+.tut-dots i.on { width: 22px; background: var(--accent); }
+.tut-skip { color: var(--muted); text-decoration: none; font-size: 14px; }
+.tut-track { position: relative; min-height: 340px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.tut-step { display: none; flex-direction: column; align-items: center; text-align: center; padding: 8px 24px 4px; }
+.tut-step.is-on { display: flex; animation: tutIn .28s ease-out; }
+@keyframes tutIn { from { opacity: 0; transform: translateX(-18px); } }
+.tut-step h3 { margin: 14px 0 6px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 24px; line-height: 1.4; }
+.tut-step p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.9; }
+.tut-step p b { color: var(--text); }
+.tut-art { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 150px; width: 100%; }
+.tut-logo { width: 120px; height: auto; }
+.tut-line { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr 1.8fr; align-items: center; width: min(100%, 300px); height: 52px; }
+.tut-line i { justify-self: center; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.tut-line::before { content: ""; position: absolute; right: 0; left: 40%; top: 50%; height: 2px; background: var(--line); z-index: -1; }
+.tut-line b { justify-self: stretch; margin-inline-start: 8px; display: grid; place-items: center; height: 44px; border-radius: 999px; background: var(--r0); color: var(--on-r); font-family: var(--font-display); font-weight: var(--display-weight); font-size: 20px; }
+.tut-line.dim { opacity: .45; }
+.tut-line.dim b { background: var(--r1); }
+.tut-ball { position: absolute; top: -8px; right: 8%; width: 16px; height: 16px; margin-right: -8px; border-radius: 50%; background: var(--ball); animation: tutX 2.4s linear infinite; }
+.tut-ball::after { content: ""; }
+@keyframes tutX {
+  0% { right: 10%; transform: translateY(0); } 12.5% { transform: translateY(-26px); }
+  25% { right: 35%; transform: translateY(0); } 37.5% { transform: translateY(-26px); }
+  50% { right: 60%; transform: translateY(0); } 62.5% { transform: translateY(-30px); }
+  75% { right: 84%; transform: translateY(6px) scale(1.25, .8); } 87.5% { transform: translateY(-20px); }
+  100% { right: 10%; transform: translateY(0); }
+}
+.tut-levels { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.tut-levels span { padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--line); font-weight: 700; font-size: 14px; }
+.tut-levels span.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+[data-theme="street"] .tut-levels span.on { color: #fff; }
+.tut-modes { flex-direction: row; gap: 10px; }
+.tut-modes span { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 88px; padding: 14px 6px; border: 1.5px solid var(--card-key); border-radius: var(--radius-lg); font-weight: 700; font-size: 13.5px; }
+.tut-modes svg { width: 34px; height: 34px; color: var(--accent); }
+.tut-icon { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; border: 2px dashed var(--accent); color: var(--accent); }
+.tut-icon svg { width: 44px; height: 44px; }
+.tut-foot { display: flex; justify-content: space-between; gap: 12px; padding: 18px 20px 20px; }
+.tut-foot .btn { min-width: 110px; }
 
 /* ---------- audio sync calibration ---------- */
 .calib { display: grid; justify-items: start; gap: 12px; margin-top: 4px; }

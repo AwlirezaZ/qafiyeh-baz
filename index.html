@@ -128,7 +128,7 @@
       </section>
 
       <section class="how" id="how">
-        <h2 class="section-title"><span>چطوری بازی کنم؟</span></h2>
+        <h2 class="section-title"><span>چطوری بازی کنم؟</span><button type="button" class="btn btn-ghost btn-sm" data-tutorial>آموزش قدم‌به‌قدم</button></h2>
         <ol class="steps">
           <li><b>بیت رو انتخاب کن</b><span>از ۱۸ بیت خودمون، یا فایل MP3 خودت رو بنداز.</span></li>
           <li><b>توپ رو دنبال کن</b><span>هر پرش یه ضربه‌ست. هر خط چهار ضرب داره.</span></li>
@@ -144,7 +144,7 @@
 
       <footer class="foot">
         <span>قافیه‌باز</span>
-        <span>بدون ثبت‌نام · بدون سرور · صدات جایی نمی‌ره · <a href="https://github.com/AwlirezaZ/qafiyeh-baz/blob/main/CREDITS.md" target="_blank" rel="noopener">اعتبار بیت‌ها و فونت‌ها</a> · <a href="privacy.html">حریم خصوصی</a></span>
+        <span>بدون ثبت‌نام · صدات جایی نمی‌ره · فقط آمار ناشناس · <a href="https://github.com/AwlirezaZ/qafiyeh-baz/blob/main/CREDITS.md" target="_blank" rel="noopener">اعتبار بیت‌ها و فونت‌ها</a> · <a href="privacy.html">حریم خصوصی</a></span>
       </footer>
     </main>
 
@@ -219,6 +219,7 @@
               <option value="fast">تندترین</option><option value="slow">آروم‌ترین</option><option value="name">اسم</option>
             </select>
             <label class="beat-search"><svg><use href="#i-search"/></svg><input type="search" id="beatSearch" placeholder="جستجو: اسم، سبک، حس، تهیه‌کننده…" aria-label="جستجوی بیت"></label>
+            <label class="upload-top" id="uploadTop" for="fileInput" role="button" tabindex="0" title="بیت خودت رو بیار (MP3، WAV، M4A)"><svg><use href="#i-upload"/></svg><span>بیت خودت</span></label>
           </div>
           <div class="chips beat-filter" id="beatFilter" role="group" aria-label="سبک بیت"></div>
           <div class="chips beat-filter" id="beatMoods" role="group" aria-label="حال‌وهوا، سرعت و علاقه‌مندی‌ها"></div>
@@ -390,10 +391,67 @@
             <div class="calib-dots" id="calibDots" aria-hidden="true"></div>
           </div>
         </div>
+        <h4>آموزش</h4>
+        <button type="button" class="btn btn-ghost" data-tutorial>نمایش آموزش بازی</button>
         <h4>کلمه‌ها</h4>
         <label class="toggle"><input type="checkbox" id="cleanToggle2"><span class="toggle-ui"></span><span>حالت تمیز</span></label>
+        <h4>حریم خصوصی</h4>
+        <label class="toggle"><input type="checkbox" id="statsToggle"><span class="toggle-ui"></span><span>آمار ناشناس <small>(فقط تعداد بازدید و بازی‌ها، بدون هیچ اطلاعات شخصی)</small></span></label>
+        <p class="note">صدا و ویدیوت هیچ‌وقت جایی فرستاده نمی‌شه. <a href="privacy.html">جزئیات</a></p>
       </div>
     </form>
+  </dialog>
+
+  <dialog class="sheet tutorial" id="tutorialDlg" aria-label="آموزش بازی">
+    <div class="sheet-inner">
+      <header class="tut-head">
+        <div class="tut-dots" id="tutDots" aria-hidden="true"></div>
+        <button type="button" class="link-btn tut-skip" id="tutSkip">رد کن</button>
+      </header>
+      <div class="tut-track" id="tutTrack">
+        <section class="tut-step">
+          <div class="tut-art"><img src="img/logo-mark.png" alt="" class="tut-logo"></div>
+          <h3>به قافیه‌باز خوش اومدی!</h3>
+          <p>این‌جا فری‌استایل تمرین می‌کنی: ضرب رو بگیر، قافیه رو ما می‌دیم؛ تو فقط خالی‌های بینش رو پر کن.</p>
+        </section>
+        <section class="tut-step">
+          <div class="tut-art">
+            <div class="tut-line"><i></i><i></i><i></i><b>قرار</b><span class="tut-ball"></span></div>
+            <div class="tut-line dim"><i></i><i></i><i></i><b>بهار</b></div>
+          </div>
+          <h3>توپ رو دنبال کن</h3>
+          <p>هر پرشِ توپ یه ضربه‌ست و هر خط چهار ضرب داره. سه ضرب اول هر چی به ذهنت رسید بگو؛ <b>روی ضرب چهارم قافیه رو بکوب.</b></p>
+        </section>
+        <section class="tut-step">
+          <div class="tut-art tut-levels"><span class="on">مبتدی</span><span>متوسط</span><span>پیشرفته</span><span>حرفه‌ای</span></div>
+          <h3>سطحت رو انتخاب کن</h3>
+          <p>توی مبتدی همه‌ی قافیه‌ها رو می‌بینی. هر چی بالاتر بری کلمه‌های کمتری نشونت می‌دیم و خودت باید جفتش رو پیدا کنی. دسته‌ی کلمه‌ها (روزمره، ادبی، خیابونی…) هم دست خودته.</p>
+        </section>
+        <section class="tut-step">
+          <div class="tut-art tut-modes">
+            <span><svg><use href="#i-radio"/></svg>کلاسیک</span>
+            <span><svg><use href="#i-inf"/></svg>بی‌پایان</span>
+            <span><svg><use href="#i-bolt"/></svg>ضرب‌گیری</span>
+          </div>
+          <h3>سه جور بازی</h3>
+          <p><b>کلاسیک:</b> یه بیت، چند دور، آخرش کارنامه. <b>بی‌پایان:</b> بیت‌ها پشت‌سرهم عوض می‌شن، تا نفس داری بخون. <b>ضرب‌گیری:</b> با هر آهنگی که پخش می‌شه ضرب بزن، بازی باهاش می‌ره.</p>
+        </section>
+        <section class="tut-step">
+          <div class="tut-art"><span class="tut-icon"><svg><use href="#i-upload"/></svg></span></div>
+          <h3>۱۸ بیت، یا بیت خودت</h3>
+          <p>از بیت‌های خودمون انتخاب کن، یا فایل MP3 / WAV خودت رو با دکمه‌ی «بیت خودت» بیار؛ سرعتش رو خودمون پیدا می‌کنیم.</p>
+        </section>
+        <section class="tut-step">
+          <div class="tut-art tut-modes"><span><svg><use href="#i-rec"/></svg>ضبط</span><span><svg><use href="#i-flame"/></svg>زنجیره</span></div>
+          <h3>ضبط کن، زنجیره رو نگه دار</h3>
+          <p>با دکمه‌ی ضبط کنار «بزن بریم» برای استوری ویدیو بگیر؛ فقط روی گوشی خودت ساخته می‌شه. هر روز حداقل ۸ خط بخون تا زنجیره‌ت ادامه پیدا کنه، و «چالش امروز» رو از دست نده.</p>
+        </section>
+      </div>
+      <footer class="tut-foot">
+        <button type="button" class="btn btn-ghost" id="tutPrev">قبلی</button>
+        <button type="button" class="btn btn-primary" id="tutNext">بعدی</button>
+      </footer>
+    </div>
   </dialog>
 
   <dialog class="sheet" id="recDlg">
@@ -459,6 +517,7 @@
   <script src="js/game.js"></script>
   <script src="js/recorder.js"></script>
   <script src="js/native.js"></script>
+  <script src="js/stats.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
